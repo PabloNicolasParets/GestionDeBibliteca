@@ -1,5 +1,7 @@
 from datetime import date, timedelta
+from io import BytesIO
 
+from openpyxl import load_workbook
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -76,6 +78,54 @@ def test_category_and_book_crud(client):
 
     deleted_category = client.post("/categorias/1/eliminar", follow_redirects=True)
     assert "Clásicos" not in deleted_category.text
+
+
+def test_books_can_be_exported_to_excel_with_one_sheet_per_category(client):
+    login_as_admin(client)
+    client.post(
+        "/categorias",
+        data={
+            "description": "Narrativa/Infantil",
+            "color": "#52796F",
+            "additional_info": "",
+        },
+    )
+    client.post(
+        "/categorias",
+        data={"description": "Sin libros", "color": "#A34B35", "additional_info": ""},
+    )
+    client.post(
+        "/libros",
+        data={
+            "name": "=No ejecutar",
+            "category_id": "1",
+            "additional_info": "Edición especial",
+        },
+    )
+    client.post("/logout")
+
+    response = client.get("/libros/exportar.xlsx")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == (
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    assert 'attachment; filename="catalogo-biblioteca.xlsx"' in response.headers[
+        "content-disposition"
+    ]
+    workbook = load_workbook(BytesIO(response.content))
+    assert workbook.sheetnames == ["Narrativa_Infantil", "Sin libros"]
+    sheet = workbook["Narrativa_Infantil"]
+    assert [sheet.cell(row=1, column=column).value for column in (1, 2)] == [
+        "Nombre",
+        "Datos adicionales",
+    ]
+    assert [sheet.cell(row=2, column=column).value for column in (1, 2)] == [
+        "=No ejecutar",
+        "Edición especial",
+    ]
+    assert sheet["A2"].data_type == "s"
+    assert workbook["Sin libros"].max_row == 1
 
 
 def test_background_image_is_available(client):

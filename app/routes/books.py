@@ -1,7 +1,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, status
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from pydantic import BeforeValidator
 from sqlalchemy.orm import Session
@@ -11,6 +11,7 @@ from app.database import get_db
 from app.models import Book, User
 from app.services import books as book_service
 from app.services import categories as category_service
+from app.services import exports as export_service
 from app.services import loans as loan_service
 
 router = APIRouter(prefix="/libros", tags=["libros"])
@@ -69,6 +70,19 @@ def book_list(
             notice=notices.get(aviso, ""),
             error=errors.get(error, ""),
         ),
+    )
+
+
+@router.get("/exportar.xlsx")
+def export_books(db: Session = Depends(get_db)):
+    workbook = export_service.create_category_workbook(
+        category_service.list_categories(db),
+        book_service.list_books(db),
+    )
+    return Response(
+        content=workbook,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": 'attachment; filename="catalogo-biblioteca.xlsx"'},
     )
 
 

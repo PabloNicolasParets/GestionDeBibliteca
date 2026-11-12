@@ -4,7 +4,7 @@
 {% block content %}
 <section class="page-heading">
   <div><p class="eyebrow">Colección</p><h1>Libros</h1><p class="lede">Consulta el catálogo de la biblioteca.</p></div>
-  {% if user and user.role == "administrador" %}<a class="button button-primary" href="/libros/nuevo">Nuevo libro</a>{% endif %}
+  <div class="page-actions"><a class="button button-quiet" href="/libros/exportar.xlsx">Exportar a Excel</a>{% if user and user.role == "administrador" %}<a class="button button-primary" href="/libros/nuevo">Nuevo libro</a>{% endif %}</div>
 </section>
 {% if notice %}<p class="alert alert-success" role="status">{{ notice }}</p>{% endif %}
 {% if error %}<p class="alert alert-error" role="alert">{{ error }}</p>{% endif %}
