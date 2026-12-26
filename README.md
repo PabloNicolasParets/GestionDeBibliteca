@@ -1,64 +1,90 @@
-# Estante
+# Estante — Library Management System
 
-Aplicación web en español para organizar categorías y libros de una biblioteca. Permite crear, consultar, modificar y eliminar registros; cada libro pertenece a una categoría. No se puede eliminar una categoría mientras tenga libros asociados.
+A Python web application for managing a library catalog, organizing books into categories, and tracking loans. The system provides role-based access for readers and administrators, server-side validation, and automated tests.
 
-## Requisitos
+## Key Features
 
-- Python 3.11 o posterior.
+- **Catalog management:** Create, view, update, and delete books and categories.
+- **Search and filtering:** Find books by title and filter the catalog by category.
+- **Category integrity:** Prevent deletion of categories that still contain books.
+- **Role-based access:** Separate read-only user permissions from administrator permissions.
+- **Loan tracking:** Register loans with borrower details, calculate a seven-day expected return date, and record returned books.
+- **Loan constraints:** Prevent a book with an outstanding loan from being loaned again or deleted.
+- **Session-based authentication:** Maintain user sessions with configurable secure cookie settings.
+- **Automated tests:** Run the test suite with pytest.
 
-## Instalación en Windows PowerShell
+## Technology Stack
+
+- **Backend:** Python 3.11+, FastAPI
+- **Database / ORM:** SQLite, SQLAlchemy
+- **Templating:** Jinja2
+- **Application server:** Uvicorn
+- **Testing:** pytest, HTTPX
+- **Other:** HTML/CSS static assets, OpenPyXL
+
+## Getting Started
+
+### Requirements
+
+- Python 3.11 or later
+- Windows PowerShell (commands below can be adapted for other operating systems)
+
+### 1. Create and activate a virtual environment
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
+```
+
+### 2. Install dependencies
+
+```powershell
 python -m pip install -r requirements.txt
 ```
 
-## Ejecutar
+### 3. Configure the session secret
 
-```powershell
-python -m uvicorn app.main:app --reload
-```
-
-Abre `http://127.0.0.1:8000`. La base de datos `biblioteca.db` se crea automáticamente en la carpeta del proyecto.
-
-## Pruebas
-
-```powershell
-python -m pytest
-```
-
-## Funciones
-
-- Categorías con descripción, color e información adicional.
-- Libros con nombre, categoría e información adicional.
-- Listados, creación, edición y eliminación con validación del lado del servidor.
-- Búsqueda de libros por nombre y filtro por categoría.
-- Protección contra la eliminación de categorías que estén en uso.
-- Acceso de consulta público y permisos diferenciados para los roles `usuario` y `administrador`.
-- Préstamos administrados por el administrador, con nombre y DNI de la persona y devolución prevista a siete días.
-
-## Usuarios y permisos
-
-La aplicación crea automáticamente estas dos cuentas fijas:
-
-| Usuario | Contraseña | Permisos |
-| --- | --- | --- |
-| `usuario` | `usuario` | Consultar libros y categorías |
-| `administrador` | `administrador` | Consultar, crear, editar y eliminar libros y categorías; gestionar préstamos |
-
-No hay registro ni gestión de cuentas. Solo `administrador` puede modificar el catálogo.
-
-El administrador puede registrar un préstamo desde el listado de libros. Cada préstamo guarda el nombre y DNI de la persona, calcula la devolución prevista a siete días y permite marcar el libro como devuelto. Un libro con préstamo pendiente no se puede prestar nuevamente ni eliminar.
-
-Para mantener las sesiones válidas entre reinicios, configura una clave secreta estable en el entorno antes de iniciar la aplicación:
+Set a stable secret before starting the application so sessions remain valid across restarts:
 
 ```powershell
 $env:SESSION_SECRET = python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-En despliegues HTTPS, activa también la cookie segura:
+For HTTPS deployments, enable secure cookies:
 
 ```powershell
 $env:SESSION_HTTPS_ONLY = "true"
 ```
+
+### 4. Run the application
+
+```powershell
+python -m uvicorn app.main:app --reload
+```
+
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser. The SQLite database file (`biblioteca.db`) is created automatically in the project directory.
+
+## Demo Accounts
+
+The application initializes two fixed accounts:
+
+| Username | Password | Permissions |
+| --- | --- | --- |
+| `usuario` | `usuario` | View books and categories |
+| `administrador` | `administrador` | Manage books, categories, and loans |
+
+These are predefined application accounts; the project does not include user registration or account management. Replace or redesign the default credentials and authentication setup before any production deployment.
+
+## Running Tests
+
+```powershell
+python -m pytest
+```
+
+## Engineering Highlights
+
+This project demonstrates server-side application development with FastAPI, relational data modeling with SQLAlchemy, session-based access control, business-rule validation, and automated testing.
+
+## Author
+
+**Pablo Nicolas Parets** — [GitHub Profile](https://github.com/PabloNicolasParets)
